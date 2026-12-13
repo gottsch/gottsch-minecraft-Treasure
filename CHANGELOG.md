@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The witherwood hanging sign opened the editor for a standing sign, with the wrong text width. It now has its own.
 - The mimic's creaking sound now has a subtitle, in English and Japanese.
 - Mimics are easier to hear: their creak and footsteps are louder.
-- Keys and lock picks in chests could come as a stack of two, though keys don't stack. Each one now has its own slot. This also goes for Treasure2 loot in Minecraft's chests. Keys you have already found aren't changed.
+- Keys and lock picks in chests could come as a stack of two, though keys don't stack. Each one now has its own slot. This also goes for Treasure2 loot in Minecraft's chests, and wishing wells now drop two separate keys. Keys you have already found aren't changed.
 - Cleared up log messages about untextured models.
 
 ## [4.2.1] - 2026-10-20
