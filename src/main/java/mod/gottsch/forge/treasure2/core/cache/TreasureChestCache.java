@@ -55,6 +55,10 @@ public class TreasureChestCache {
 		CACHE.add(chestSpawn);
 	}
 
+	public synchronized static void clear() {
+		CACHE.clear();
+	}
+
 	public static List<TreasureChestCacheData> getCache() {
 		return List.copyOf(CACHE);
 	}

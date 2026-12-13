@@ -235,6 +235,7 @@
   "screen.treasure2.viking_chest.name": "バイキングチェスト",
   "screen.treasure2.wither_chest.name": "ウィザーのチェスト",
   "screen.treasure2.wood_chest.name": "木のチェスト",
+  "sounds.treasure2.ambient_mimic": "ミミックがきしむ",
   "tooltip.treasure2.boolean.no": "No",
   "tooltip.treasure2.boolean.yes": "Yes",
   "tooltip.treasure2.cap.durability.amount": "耐久度: [%s/%s]",

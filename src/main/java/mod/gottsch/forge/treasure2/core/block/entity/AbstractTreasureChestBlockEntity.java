@@ -98,6 +98,43 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity imple
 	private LazyOptional<IItemHandler> instanceHandler = LazyOptional.empty();
 
 	/*
+	 * The inventory as hoppers and pipes see it
+	 */
+	private final IItemHandler automationHandler = new IItemHandler() {
+
+		@Override
+		public int getSlots() {
+			return itemHandler.getSlots();
+		}
+
+		@Override
+		public @NotNull ItemStack getStackInSlot(int slot) {
+			return isClosedToAutomation() ? ItemStack.EMPTY : itemHandler.getStackInSlot(slot);
+		}
+
+		@Override
+		public @NotNull ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
+			return isClosedToAutomation() ? stack : itemHandler.insertItem(slot, stack, simulate);
+		}
+
+		@Override
+		public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
+			return isClosedToAutomation() ? ItemStack.EMPTY : itemHandler.extractItem(slot, amount, simulate);
+		}
+
+		@Override
+		public int getSlotLimit(int slot) {
+			return itemHandler.getSlotLimit(slot);
+		}
+
+		@Override
+		public boolean isItemValid(int slot, @NotNull ItemStack stack) {
+			return !isClosedToAutomation() && itemHandler.isItemValid(slot, stack);
+		}
+	};
+	private LazyOptional<IItemHandler> automationInstanceHandler = LazyOptional.empty();
+
+	/*
 	 * A list of lockStates the chest has. The list should be the size of the max
 	 * allowed for the chestType.
 	 */
@@ -235,9 +272,19 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity imple
 			@Override
 			public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
 				if (isLocked()) {
-					return ItemStack.EMPTY;
+					// nothing was taken
+					return stack;
 				}
 				return super.insertItem(slot, stack, simulate);
+			}
+
+			@Nonnull
+			@Override
+			public ItemStack extractItem(int slot, int amount, boolean simulate) {
+				if (isLocked()) {
+					return ItemStack.EMPTY;
+				}
+				return super.extractItem(slot, amount, simulate);
 			}
 			
 			@Override
@@ -258,10 +305,19 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity imple
 		};
 	}
 
+	/**
+	 * Hoppers and pipes get nothing from, and put nothing into, a chest that is locked, still sealed or a mimic.
+	 * A player has to open it first.
+	 */
+	private boolean isClosedToAutomation() {
+		return isLocked() || isSealed() || (getMimic() != null && !getMimic().getPath().isEmpty());
+	}
+
 	@Override
 	public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
 		if (cap == ForgeCapabilities.ITEM_HANDLER) {
-			return instanceHandler.cast();
+			// hoppers and pipes ask for a side, the chest's own code doesn't
+			return side == null ? instanceHandler.cast() : automationInstanceHandler.cast();
 		}
 		return super.getCapability(cap, side);
 	}
@@ -370,12 +426,14 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity imple
 	public void onLoad() {
 		super.onLoad();
 		instanceHandler = LazyOptional.of(() -> itemHandler);
+		automationInstanceHandler = LazyOptional.of(() -> automationHandler);
 	}
 
 	@Override
 	public void invalidateCaps() {
 		super.invalidateCaps();
 		instanceHandler.invalidate();
+		automationInstanceHandler.invalidate();
 	}
 
 	@Override
@@ -647,6 +705,7 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity imple
 	public void setRemoved() {
 		super.setRemoved();
 		instanceHandler.invalidate();
+		automationInstanceHandler.invalidate();
 	}
 
 	@Override
