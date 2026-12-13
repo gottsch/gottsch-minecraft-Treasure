@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [4.2.2] - Unreleased
+## [4.2.2] - 2026-12-12
 
 ### Changed
 - **Hoppers respect locks.** A hopper could empty a locked chest, and anything a hopper pushed into a locked chest was destroyed. Hoppers and pipes now leave a chest alone while it is locked, until it has been opened for the first time, or if it is a mimic. They work on every other chest as before.
