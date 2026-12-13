@@ -281,6 +281,9 @@ public class LanguageGen extends LanguageProvider {
         add(TreasureEntities.MILK_CRATE_MIMIC_ENTITY_TYPE.get(), "Milk Crate Mimic");
         add(TreasureEntities.BARREL_MIMIC_ENTITY_TYPE.get(), "Barrel Mimic");
         add(TreasureEntities.VANILLA_CHEST_MIMIC_ENTITY_TYPE.get(), "Chest Mimic");
+
+        // subtitles
+        add("sounds.treasure2.ambient_mimic", "Mimic creaks");
         // eggs
         add(TreasureItems.BOUND_SOUL_EGG.get(), "Bound Soul Spawn Egg");
         add(TreasureItems.WITHERWOOD_GOLEM_EGG.get(), "Witherwood Golem Spawn Egg");

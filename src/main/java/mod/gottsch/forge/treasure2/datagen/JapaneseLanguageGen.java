@@ -274,6 +274,9 @@ public class JapaneseLanguageGen extends LanguageProvider {
         add(TreasureEntities.BARREL_MIMIC_ENTITY_TYPE.get(), "樽ミミック");
         add(TreasureEntities.VANILLA_CHEST_MIMIC_ENTITY_TYPE.get(), "宝箱ミミック");
 
+        // subtitles
+        add("sounds.treasure2.ambient_mimic", "ミミックがきしむ");
+
         // eggs
         add(TreasureItems.BOUND_SOUL_EGG.get(), "地縛霊のスポーンエッグ");
         add(TreasureItems.WITHERWOOD_GOLEM_EGG.get(), "ウィザーウッドゴーレムのスポーンエッグ");

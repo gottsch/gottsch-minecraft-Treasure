@@ -53,7 +53,7 @@ public class TreasureProximityMultiSpawnerBlockEntity extends AbstractProximityB
     private static final String MAX_MOBS = "maxMobs";
 
     private List<ResourceLocation> mobNames;
-    private IntegerRange mobSizeRange;
+    private IntegerRange mobSizeRange = new IntegerRange(1, 1);
 
     /**
      *

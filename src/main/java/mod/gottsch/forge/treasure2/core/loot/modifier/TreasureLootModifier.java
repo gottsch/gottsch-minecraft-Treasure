@@ -15,6 +15,7 @@
  */
 package mod.gottsch.forge.treasure2.core.loot.modifier;
 
+import mod.gottsch.forge.treasure2.core.generator.chest.ChestGenerationHelper;
 import com.google.common.base.Suppliers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -96,7 +97,7 @@ public class TreasureLootModifier extends LootModifier {
 			// grab the loot from the treasure pool stack
 			for (int index = 0; index < Math.min(count, lootStacks.getLeft().size()); index++) {
 				ItemStack outputStack = lootStacks.getLeft().get(index);
-				generatedLoot.add(outputStack);
+				ChestGenerationHelper.splitToStackLimit(outputStack, generatedLoot::add);
 			}
 		}
 		return generatedLoot;

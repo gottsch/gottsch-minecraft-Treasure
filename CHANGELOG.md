@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.2.2] - 2026-12-12
+
+### Changed
+- **Hoppers respect locks.** A hopper could empty a locked chest, and anything a hopper pushed into a locked chest was destroyed. Hoppers and pipes now leave a chest alone while it is locked, until it has been opened for the first time, or if it is a mimic. They work on every other chest as before.
+- **Minecraft's own chests now hold Treasure2 loot.** This was always meant to happen, but the wrong names were used, so it only worked in one kind of chest. About 1 in 5 chests in Minecraft's structures (temples, mineshafts, strongholds, bastions, shipwrecks and so on) and 1 in 10 in villages now have something from Treasure2. Set `enableVanillaLootModifiers` to `false` in the config to turn it off.
+- **Desert wishing wells can have treasure rooms.** The rooms were in the mod but never appeared. About half of the wells are the kind with a room, and a chest, on each side. Wells that have already generated don't change.
+- Fixed the record of chests in your world being mixed up with another world's if you opened both without restarting the game, or with a copy from another dimension.
+- Fixed a crash when a player came near a mob set spawner with no settings, such as one placed by hand.
+- The witherwood hanging sign opened the editor for a standing sign, with the wrong text width. It now has its own.
+- The mimic's creaking sound now has a subtitle, in English and Japanese.
+- Mimics are easier to hear: their creak and footsteps are louder.
+- Keys and lock picks in chests could come as a stack of two, though keys don't stack. Each one now has its own slot. This also goes for Treasure2 loot in Minecraft's chests, and wishing wells now drop two separate keys. Keys you have already found aren't changed.
+- Cleared up log messages about untextured models.
+
 ## [4.2.1] - 2026-10-20
 
 ### Changed

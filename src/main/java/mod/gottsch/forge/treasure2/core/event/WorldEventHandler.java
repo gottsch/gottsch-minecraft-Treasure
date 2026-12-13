@@ -17,11 +17,13 @@ package mod.gottsch.forge.treasure2.core.event;
 
 import mod.gottsch.forge.gottschcore.world.WorldInfo;
 import mod.gottsch.forge.treasure2.Treasure;
+import mod.gottsch.forge.treasure2.core.cache.TreasureChestCache;
 import mod.gottsch.forge.treasure2.core.persistence.TreasureSavedData;
 import mod.gottsch.forge.treasure2.core.util.TreasureDataFixer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.level.LevelEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -76,6 +78,16 @@ public class WorldEventHandler {
 		}
 	}
 
+
+	/**
+	 * The chest record is static, so without this the next world opened in the same session would start with
+	 * this world's chests.
+	 */
+	@SubscribeEvent
+	public static void onServerStopped(ServerStoppedEvent event) {
+		TreasureChestCache.clear();
+		isLoaded = false;
+	}
 
 	public static boolean isServerLoaded() {
 		return isLoaded;

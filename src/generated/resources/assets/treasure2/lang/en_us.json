@@ -252,6 +252,7 @@
   "screen.treasure2.viking_chest.name": "Viking Chest",
   "screen.treasure2.wither_chest.name": "Wither Chest",
   "screen.treasure2.wood_chest.name": "Wood Chest",
+  "sounds.treasure2.ambient_mimic": "Mimic creaks",
   "tooltip.treasure2.boolean.no": "No",
   "tooltip.treasure2.boolean.yes": "Yes",
   "tooltip.treasure2.cap.durability.amount": "Durability: [%s/%s]",

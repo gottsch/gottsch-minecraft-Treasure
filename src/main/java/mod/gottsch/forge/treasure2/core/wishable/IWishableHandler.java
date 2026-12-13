@@ -22,6 +22,7 @@ import mod.gottsch.forge.gottschcore.spatial.Coords;
 import mod.gottsch.forge.gottschcore.spatial.ICoords;
 import mod.gottsch.forge.treasure2.core.block.IWishingWellBlock;
 import mod.gottsch.forge.treasure2.core.config.Config;
+import mod.gottsch.forge.treasure2.core.generator.chest.ChestGenerationHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.Entity.RemovalReason;
@@ -82,8 +83,9 @@ public interface IWishableHandler {
 				ICoords coords = new Coords(itemEntity.blockPosition());
 				Optional<ItemStack> lootStack = generateLoot(itemEntity.level(), random, itemEntity, coords);
 				if (lootStack.isPresent()) {
-					// spawn the item 
-					Containers.dropItemStack(itemEntity.level(), (double)coords.getX(), (double)coords.getY()+1, (double)coords.getZ(), lootStack.get());
+					// spawn the item, as separate items if it is over its stack limit (ex. two keys)
+					ChestGenerationHelper.splitToStackLimit(lootStack.get(), stack ->
+							Containers.dropItemStack(itemEntity.level(), (double)coords.getX(), (double)coords.getY()+1, (double)coords.getZ(), stack));
 				}
 			}
 			// remove the item entity
