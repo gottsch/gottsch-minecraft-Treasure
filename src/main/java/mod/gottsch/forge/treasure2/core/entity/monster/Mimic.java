@@ -181,7 +181,7 @@ public abstract class Mimic extends Monster {
 	@Override
 	protected void playStepSound(BlockPos pols, BlockState state) {
 		// (sound, volumn, pitch)
-		this.playSound(SoundEvents.CHEST_LOCKED, 0.15F, 1.0F);
+		this.playSound(SoundEvents.CHEST_LOCKED, 0.30F, 1.0F);
 	}
 	
 	@Override
@@ -190,7 +190,7 @@ public abstract class Mimic extends Monster {
 		if (!isActive()) {
 			return;
 		}
-		this.playSound(getAmbientSound(), 0.10F, 0.80F);
+		this.playSound(getAmbientSound(), 0.40F, 0.80F);
 	}
 	
 	public void setLootTable(ResourceLocation lootTable) {
