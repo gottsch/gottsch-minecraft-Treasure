@@ -25,6 +25,7 @@ import mod.gottsch.forge.treasure2.core.cache.TreasureChestCache;
 import mod.gottsch.forge.treasure2.core.cache.data.TreasureChestCacheData;
 import mod.gottsch.forge.treasure2.core.config.Config;
 import mod.gottsch.forge.treasure2.core.loot.TreasureLootTableTypes;
+import mod.gottsch.forge.treasure2.core.persistence.TreasureSavedData;
 import mod.gottsch.forge.treasure2.core.rarity.IRarity;
 import mod.gottsch.forge.treasure2.core.rarity.RarityOrder;
 import mod.gottsch.forge.treasure2.core.rarity.TreasureRarities;
@@ -297,15 +298,12 @@ public class ChestGenerationHelper {
         IRarity mapRarity = getBoostedRarity(rarity, getRarityBoostAmount()).orElse(rarity);
         Treasure.LOGGER.debug("attempting to generate a treasure map of rarity {} in a {} chest.", mapRarity.getName(), rarity.getName());
 
-        // 3. find a valid, undiscovered, un-charted chest location of the target rarity
-        findRandomMapTarget(level, random, mapRarity)
-                // filter out the current chest
-                .filter(map -> !map.getCoords().equals(chestCoords))
-                .ifPresent(targetContext -> {
+        // 3. find an undiscovered, un-charted chest, of the target rarity if there is one
+        findRandomMapTarget(level, random, chestCoords, mapRarity).ifPresent(targetContext -> {
             Treasure.LOGGER.debug("found map target: {}", targetContext);
 
-            // 4. create the map item and add it to the inventory
-            ItemStack mapStack = createMap(level, targetContext.getCoords(), mapRarity, (byte) 4);
+            // 4. create the map item, named after the rarity of the chest it leads to, and add it to the inventory
+            ItemStack mapStack = createMap(level, targetContext.getCoords(), targetContext.getRarity(), (byte) 4);
             getEmptySlotsRandomized(inventory, random).stream().findFirst().ifPresent(slot -> {
                 inventory.setStackInSlot(slot, mapStack);
                 targetContext.setChartedFrom(chestCoords);
@@ -313,7 +311,8 @@ public class ChestGenerationHelper {
                 // TODO reseach why this flag is being performed. it should already been set on using the chest for the first time.
                 //  this is probably legacy code from when chests were filled at time of generation.
                 // 5. update context: mark target as 'charted' and this chest as 'discovered'
-                updateSourceChestContext(level, chestCoords, rarity);
+                updateSourceChestContext(level, chestCoords);
+                TreasureSavedData.get(level).setDirty();
             });
         });
     }
@@ -336,41 +335,34 @@ public class ChestGenerationHelper {
     }
 
     /**
-     * finds a random, valid chest generation context to be used as a treasure map target.
+     * finds a random chest for a treasure map to lead to: one of the target rarity if there is one, otherwise any.
+     *
+     * @param sourceCoords the chest that will hold the map, which is never the target.
      */
-    private static Optional<TreasureChestCacheData> findRandomMapTarget(ServerLevel level, RandomSource random, IRarity targetRarity) {
-        List<TreasureChestCacheData> cache = TreasureChestCache.getCache();
-
-        if (cache.isEmpty()) {
-            return Optional.empty();
-        }
-
-        List<TreasureChestCacheData> potentialTargets = cache.stream()
+    private static Optional<TreasureChestCacheData> findRandomMapTarget(ServerLevel level, RandomSource random, ICoords sourceCoords, IRarity targetRarity) {
+        List<TreasureChestCacheData> potentialTargets = TreasureChestCache.getCache().stream()
                 .filter(spawn -> WorldInfo.getDimension(level).equals(spawn.getDimensionName()))
                 .filter(spawn -> !spawn.isDiscovered() && !spawn.isCharted())
+                .filter(spawn -> !spawn.getCoords().equals(sourceCoords))
                 .toList();
 
-        if (potentialTargets.isEmpty()) {
-            return Optional.empty();
-        }
+        List<TreasureChestCacheData> rarityTargets = potentialTargets.stream()
+                .filter(spawn -> targetRarity.equals(spawn.getRarity()))
+                .toList();
 
-        return Optional.of(potentialTargets.get(random.nextInt(potentialTargets.size())));
+        List<TreasureChestCacheData> targets = rarityTargets.isEmpty() ? potentialTargets : rarityTargets;
+        return targets.isEmpty() ? Optional.empty() : Optional.of(targets.get(random.nextInt(targets.size())));
     }
 
     /**
-     * updates the source chest's context to mark it as discovered.
+     * marks the chest that holds the map as discovered.
      */
-    private static void updateSourceChestContext(ServerLevel level, ICoords chestCoords, IRarity rarity) {
-        List<TreasureChestCacheData> cache = TreasureChestCache.getCache();
-
-        if (cache.isEmpty()) return;
-
-        Optional<TreasureChestCacheData> target = cache.stream()
+    private static void updateSourceChestContext(ServerLevel level, ICoords chestCoords) {
+        TreasureChestCache.getCache().stream()
                 .filter(spawn -> WorldInfo.getDimension(level).equals(spawn.getDimensionName()))
-                .filter(spawn -> !spawn.getCoords().equals(chestCoords))
-                .findFirst();
-
-        target.ifPresent(spawn -> spawn.setDiscovered(true));
+                .filter(spawn -> spawn.getCoords().equals(chestCoords))
+                .findFirst()
+                .ifPresent(spawn -> spawn.setDiscovered(true));
     }
 
     public static Optional<IRarity> getBoostedRarity(IRarity rarity, int amount) {

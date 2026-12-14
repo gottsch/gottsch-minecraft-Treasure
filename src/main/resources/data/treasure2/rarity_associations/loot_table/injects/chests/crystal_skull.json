@@ -1,5 +1,5 @@
 {
-  "rarity": "treasure2:scarce",
+  "rarity": "treasure2:crystal_skull",
   "loot_table": "treasure2:injects/chests/crystal_skull",
   "type": "treasure2:injects"
 }
