@@ -441,7 +441,7 @@ public class Config extends AbstractConfig {
 						.defineInRange("scanMinBlockCount", 2, 1, 8);
 
 				this.cloverProbability = builder
-						.comment(" The probability that a well will generate a Clover.")
+						.comment(" The probability that each flower around a well is a Four-Leaf Clover instead.")
 						.defineInRange("cloverProbability", 5.0, 0.0, 100.0);
 
 				builder.pop();

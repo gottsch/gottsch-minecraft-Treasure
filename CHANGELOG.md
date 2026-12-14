@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.2.3] - 2026-12-14
+
+### Fixed
+- Four-Leaf Clovers never grew around wishing wells in later versions. Each flower at a newly generated well now has a 5% chance of being a clover (`cloverProbability` in the config). Wells that have already generated don't change.
+- A treasure map could lead to any chest, whatever rarity its name said. It now leads to a better chest than the one it was found in if the world has one, and its name is always the rarity of the chest it leads to.
+- Finding a treasure map also marked a different chest as found, so no map ever led to that one.
+- Extra loot that a datapack or another mod adds for the Crystal Chest (`injects/chests/crystal_skull`) went to Scarce chests instead.
+
 ## [4.2.2] - 2026-12-12
 
 ### Changed

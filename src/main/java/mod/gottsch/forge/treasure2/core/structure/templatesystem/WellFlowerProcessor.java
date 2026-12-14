@@ -111,19 +111,18 @@ public class WellFlowerProcessor extends StructureProcessor {
             }
         }
 
-        BlockState newState = null;
-        // get a random probability from the settings and check conditions
+        // 3. a small chance of a clover, or else a flower
         RandomSource random = placementSettings.getRandom(current.pos());
-
-        if (random.nextDouble() < 1) { // TODO check against config values
+        BlockState newState;
+        if (RandomHelper.checkProbability(random, Config.SERVER.wells.cloverProbability.get())) {
+            newState = TreasureBlocks.CLOVER.get().defaultBlockState();
+        } else {
             newState = random.nextInt(4) == 0
                     ? TALL_PLANTS.get(random.nextInt(TALL_PLANTS.size())).defaultBlockState()
                     : FLOWERS.get(random.nextInt(FLOWERS.size())).defaultBlockState();
-        } else if (RandomHelper.checkProbability(placementSettings.getRandom(current.pos()), Config.SERVER.wells.cloverProbability.get())) {
-            newState = TreasureBlocks.CLOVER.get().defaultBlockState();
         }
 
-        return newState != null ? new StructureTemplate.StructureBlockInfo(newPos, newState, current.nbt()) : null;
+        return new StructureTemplate.StructureBlockInfo(newPos, newState, current.nbt());
     }
 
     @Override
