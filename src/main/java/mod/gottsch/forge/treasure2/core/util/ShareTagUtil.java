@@ -43,8 +43,11 @@ public final class ShareTagUtil {
 	 * @return
 	 */
 	public static CompoundTag create(ItemStack stack, CompoundTag capabilities) {
-		CompoundTag tag = stack.hasTag() ? stack.getTag().copy() : new CompoundTag();
-		tag.put(CAPABILITIES_KEY, capabilities);
+		CompoundTag stackTag = stack != null ? stack.getTag() : null;
+		CompoundTag tag = stackTag != null && !stackTag.isEmpty() ? stackTag.copy() : new CompoundTag();
+		if (capabilities != null) {
+			tag.put(CAPABILITIES_KEY, capabilities);
+		}
 		return tag;
 	}
 
