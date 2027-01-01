@@ -33,11 +33,13 @@ import mod.gottsch.forge.treasure2.core.rarity.TreasureRarities;
 import mod.gottsch.forge.treasure2.core.registry.RarityTagAssociationRegistry;
 import mod.gottsch.forge.treasure2.core.util.LangUtil;
 import mod.gottsch.forge.treasure2.core.util.ModUtil;
+import mod.gottsch.forge.treasure2.core.util.ShareTagUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
@@ -149,42 +151,41 @@ public class KeyItem extends Item implements IKeyEffects {
 	/**
 	 * NOTE getShareTag() and readShareTag() are required to sync item capabilities server -> client. I needed this when holding charms in hands and then swapping hands
 	 * or having the client update when the Anvil GUI is open.
-	 *
-	 * 1/25/2024 in 1.19.3+ these methods are not needed and in fact caused the mod
-	 * not to work properly.
 	 */
 	@Override
 	public CompoundTag getShareTag(ItemStack stack) {
-		try {
-			super.getShareTag(stack);
-
-			CompoundTag capabilityTag = null;
-			IDurabilityHandler handler = stack.getCapability(DURABILITY).map(h -> h).orElse(null);
-			if (handler != null) {
-				capabilityTag = handler.save();
-			}
-			CompoundTag stackTag = stack.getOrCreateTag();
-			// NOTE must ensure to add the capability tag to the original stack tag.
-			if (capabilityTag != null) {
-				stackTag.put(DURABILITY_TAG, capabilityTag);
-			}
-			return stackTag;
-		} catch (Exception e) {
-			Treasure.LOGGER.warn("KeyItem.getShareTag() failure", e);
-			return new CompoundTag();
+		if (stack == null || stack.isEmpty()) {
+			return null;
 		}
+		// NOTE the share tag becomes the client stack's tag, so start from a copy of the stack's own tag
+		// and keep the capability data under one sub-key without mutating the stack's live tag.
+		CompoundTag capabilities = new CompoundTag();
+		stack.getCapability(DURABILITY).ifPresent(handler -> {
+			ShareTagUtil.put(capabilities, DURABILITY_TAG, handler.save());
+		});
+		return ShareTagUtil.create(stack, capabilities);
 	}
 
 	@Override
 	public void readShareTag(ItemStack stack, @Nullable CompoundTag tag) {
-		super.readShareTag(stack, tag);
-
-		if (tag != null && tag.contains(DURABILITY_TAG)) {
-			IDurabilityHandler handler = stack.getCapability(DURABILITY).map(h -> h).orElse(null);
-			if (handler != null) {
-				handler.load(tag.get(DURABILITY_TAG));
-			}
+		if (stack == null) {
+			return;
 		}
+		// Load durability capability before super.readShareTag so ItemStack.setTag sees the synced
+		// isInfinite() state when Forge checks Item.isDamageable(stack).
+		CompoundTag capabilities = ShareTagUtil.getCapabilities(tag);
+		if (capabilities.contains(DURABILITY_TAG, Tag.TAG_COMPOUND)) {
+			stack.getCapability(DURABILITY).ifPresent(handler -> {
+				handler.load(capabilities.get(DURABILITY_TAG));
+			});
+		} else if (tag != null && tag.contains(DURABILITY_TAG, Tag.TAG_COMPOUND)) {
+			// fallback for legacy share tags that stored durability directly at the top level
+			stack.getCapability(DURABILITY).ifPresent(handler -> {
+				handler.load(tag.get(DURABILITY_TAG));
+			});
+		}
+
+		super.readShareTag(stack, ShareTagUtil.getStackTag(tag));
 	}
 
 	/**
